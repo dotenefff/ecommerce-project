@@ -16,7 +16,8 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Webkul\\PayGlocal\\Providers\\PayGlocalServiceProvider"
+                "Webkul\\PayGlocal\\Providers\\PayGlocalServiceProvider",
+                "Webkul\\PayGlocal\\Providers\\ModuleServiceProvider"
             ],
             "aliases": {}
         }

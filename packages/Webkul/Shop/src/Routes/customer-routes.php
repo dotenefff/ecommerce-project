@@ -14,6 +14,7 @@ use Webkul\Shop\Http\Controllers\Customer\GDPRController;
 use Webkul\Shop\Http\Controllers\Customer\RegistrationController;
 use Webkul\Shop\Http\Controllers\Customer\ResetPasswordController;
 use Webkul\Shop\Http\Controllers\Customer\SessionController;
+use Webkul\Shop\Http\Controllers\Customer\CustomerAvailabilityController;
 use Webkul\Shop\Http\Controllers\DataGridController;
 
 Route::prefix('customer')->group(function () {
@@ -63,6 +64,25 @@ Route::prefix('customer')->group(function () {
             ->middleware('throttle:6,1')
             ->name('shop.customers.resend.verification_email');
     });
+
+    Route::controller(CustomerAvailabilityController::class)->group(function () {
+        Route::prefix('customer')->group(function () {
+            /**
+             * Check Account Exists
+             */
+            Route::post('check-exists', 'check')->name('shop.customer.check-exists');
+
+            /**
+             * Login using Phone Number
+             * Handled on CustomerAvailabilityController to not impact
+             * the actual Login function
+             */
+            Route::post('phone-login', 'loginByPhone')->name('shop.customer.phone-login');
+        });
+    });
+
+    Route::post('customer/check-exists', [CustomerAvailabilityController::class, 'check'])
+    ->name('shop.customer.check-exists');
 
     /**
      * Customer authenticated routes. All the below routes only be accessible

@@ -26,6 +26,7 @@ return [
             'password' => 'Kata Sandi',
             'submit-btn-title' => 'Atur Ulang Kata Sandi',
             'title' => 'Atur Ulang Kata Sandi',
+            'success' => 'Kata sandi anda berhasil diubah. Harap masuk menggunakan kata sandi yang baru.'
         ],
 
         'login-form' => [
