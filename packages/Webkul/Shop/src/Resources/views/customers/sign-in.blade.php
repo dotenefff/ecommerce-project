@@ -1,7 +1,6 @@
 <!-- SEO Meta Content -->
 @push('meta')
     <meta name="description" content="@lang('shop::app.customers.login-form.page-title')"/>
-
     <meta name="keywords" content="@lang('shop::app.customers.login-form.page-title')"/>
 @endPush
 
@@ -29,11 +28,10 @@
             >
         </a>
 
-
         {!! view_render_event('bagisto.shop.customers.login.logo.after') !!}
 
-        <!-- Vertically centered content -->
         <div class="flex w-full max-w-[400px] flex-1 flex-col justify-center">
+            <!-- Step: Identifier -->
             <div id="si-step-identifier">
 
                 <h2 class="text-left text-2xl font-extrabold leading-tight text-zinc-900">
@@ -45,10 +43,9 @@
                 </h4>
 
                 {!! view_render_event('bagisto.shop.customers.login.before') !!}
-
                 {!! view_render_event('bagisto.shop.customers.login_form_controls.before') !!}
 
-                <!-- Login with Gmail -->
+                <!-- Google Login -->
                 @if (core()->getConfigData('customer.settings.social_login.enable_google'))
                     <a
                         href="{{ route('customer.social-login.index', 'google') }}"
@@ -70,7 +67,7 @@
                     <span class="h-px flex-1 bg-zinc-200"></span>
                 </div>
 
-                <!-- Identifier type toggle -->
+                <!-- Tabs -->
                 <div class="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1">
                     <button type="button" id="si-tab-email" class="rounded-lg py-2 text-sm font-semibold transition">
                         Email
@@ -171,6 +168,7 @@
                 {!! view_render_event('bagisto.shop.customers.login.after') !!}
             </div>
 
+            <!-- Step: Details -->
             <div id="si-step-details" class="hidden">
 
                 <h2 class="text-left text-2xl font-extrabold leading-tight text-zinc-900">
@@ -185,7 +183,7 @@
                     </button>
                 </p>
 
-                <!-- First / Last name -->
+                <!-- Names -->
                 <div class="mt-6 grid grid-cols-2 gap-3">
                     <div>
                         <input
@@ -214,7 +212,7 @@
                     </div>
                 </div>
 
-                <!-- Gender / Date of birth -->
+                <!-- Gender & Date of Birth -->
                 <div class="mt-3 grid grid-cols-2 gap-3">
                     <div>
                         <label for="si-gender" class="mb-1 block text-xs font-medium text-zinc-500">
@@ -260,6 +258,7 @@
                     </div>
                 </div>
 
+                <!-- Secondary Email -->
                 <div id="si-secondary-email-field" class="mt-3 hidden">
                     <input
                         type="email"
@@ -273,6 +272,7 @@
                     </span>
                 </div>
 
+                <!-- Secondary Phone -->
                 <div id="si-secondary-phone-field" class="mt-3 hidden">
                     <div class="flex gap-2">
                         <select
@@ -327,7 +327,7 @@
                     </span>
                 </div>
 
-                <!-- Confirm password -->
+                <!-- Password Confirmation -->
                 <div class="mt-3">
                     <div class="relative">
                         <input
@@ -370,7 +370,7 @@
                 </button>
             </div>
 
-            <!-- Login Case - Input Password Form -->
+            <!-- Step: Password (Login) -->
             <div id="si-step-password" class="hidden">
                 <h2 class="text-left text-2xl font-extrabold leading-tight text-zinc-900">
                     Welcome back
@@ -425,6 +425,7 @@
 
         </div>
 
+        <!-- Login Form -->
         <form method="POST" action="{{ route('shop.customer.session.create') }}" id="si-login-form" class="hidden">
             @csrf
             <input type="hidden" name="email" id="si-login-hidden-email">
@@ -432,7 +433,7 @@
             <input type="hidden" name="password" id="si-login-hidden-password">
         </form>
 
-        <!-- Hidden real submission form — wire this to your registration route -->
+        <!-- Registration Form -->
         <form method="POST" action="{{ route('shop.customers.register.store') }}" id="si-real-form" class="hidden">
             @csrf
             <input type="hidden" name="first_name" id="si-hidden-first-name">
@@ -446,7 +447,7 @@
             <input type="hidden" name="is_subscribed" id="si-hidden-subscribed" value="0">
         </form>
 
-        <!-- Privacy Policy, pinned to the very bottom of the page -->
+        <!-- Privacy Policy -->
         <a href="#" class="mt-auto pt-10 text-xs font-medium text-zinc-400 transition hover:text-zinc-600 hover:underline">
             Privacy Policy
         </a>
@@ -456,7 +457,6 @@
 
     <script>
     (function () {
-        // Set to false once everything works, to silence the console.
         var SI_DEBUG = true;
 
         function log() {
@@ -465,67 +465,50 @@
             }
         }
 
-        // Tiny helper -- always hits the live DOM, never a cached reference.
         function $(id) {
             return document.getElementById(id);
         }
 
-        log('script tag parsed. document.readyState =', document.readyState);
-
-        // Cache of what the user actually typed. The live input node can
-        // get swapped out by framework hydration (see file header note),
-        // wiping its value — this is the real source of truth we restore
-        // from afterward, since the DOM node itself isn't reliable.
         var lastEmailValue = '';
         var lastWhatsappValue = '';
-
-        // What the user picked in step 1, carried into step 2.
-        var currentIdentifierType  = 'email'; // 'email' | 'whatsapp'
+        var currentIdentifierType = 'email';
         var currentIdentifierValue = '';
 
         function restoreValues() {
             var emailInput = $('si-email-input');
-            var waInput    = $('si-whatsapp-input');
+            var waInput = $('si-whatsapp-input');
             if (emailInput && emailInput.value !== lastEmailValue) emailInput.value = lastEmailValue;
             if (waInput && waInput.value !== lastWhatsappValue) waInput.value = lastWhatsappValue;
         }
 
-        // -- Tabs (step 1) --------------------------------------------
+        // Mode toggle
         function setMode(next) {
-            var tabEmail      = $('si-tab-email');
-            var tabWhatsapp   = $('si-tab-whatsapp');
-            var fieldEmail    = $('si-field-email');
+            var tabEmail = $('si-tab-email');
+            var tabWhatsapp = $('si-tab-whatsapp');
+            var fieldEmail = $('si-field-email');
             var fieldWhatsapp = $('si-field-whatsapp');
 
-            if (!tabEmail || !tabWhatsapp || !fieldEmail || !fieldWhatsapp) {
-                console.error('[sign-in] setMode(): one or more tab/field elements missing from the DOM right now.', {
-                    tabEmail: !!tabEmail, tabWhatsapp: !!tabWhatsapp,
-                    fieldEmail: !!fieldEmail, fieldWhatsapp: !!fieldWhatsapp
-                });
-                return;
-            }
+            if (!tabEmail || !tabWhatsapp || !fieldEmail || !fieldWhatsapp) return;
 
-            var active   = 'bg-white text-zinc-900 shadow-sm';
+            var active = 'bg-white text-zinc-900 shadow-sm';
             var inactive = 'text-zinc-500';
 
             if (next === 'email') {
-                tabEmail.className    = 'rounded-lg py-2 text-sm font-semibold transition ' + active;
+                tabEmail.className = 'rounded-lg py-2 text-sm font-semibold transition ' + active;
                 tabWhatsapp.className = 'rounded-lg py-2 text-sm font-semibold transition ' + inactive;
                 fieldEmail.classList.remove('hidden');
                 fieldWhatsapp.classList.add('hidden');
             } else {
                 tabWhatsapp.className = 'rounded-lg py-2 text-sm font-semibold transition ' + active;
-                tabEmail.className    = 'rounded-lg py-2 text-sm font-semibold transition ' + inactive;
+                tabEmail.className = 'rounded-lg py-2 text-sm font-semibold transition ' + inactive;
                 fieldWhatsapp.classList.remove('hidden');
                 fieldEmail.classList.add('hidden');
             }
 
             restoreValues();
-
-            log('setMode(' + next + ') applied to live nodes', tabEmail, tabWhatsapp);
         }
 
-        // -- Validation -------------------------------------------------
+        // Validation helpers
         function isValidEmail(v) {
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
         }
@@ -540,35 +523,25 @@
             return '0' + digits;
         }
 
-        // -- Step 1 -> Step 2 --------------------------------------------
-        // Instead of sending an OTP, we now go straight to the details
-        // form and ask for whichever contact method wasn't used yet.
+        // Navigation
         function goToDetails(identifier, type, displayText) {
-            log('goToDetails() called with', identifier, type);
-
             var stepIdentifier = $('si-step-identifier');
-            var stepDetails     = $('si-step-details');
-            var destination     = $('si-details-destination');
-            var emailField      = $('si-secondary-email-field');
-            var phoneField       = $('si-secondary-phone-field');
-            var firstName        = $('si-first-name');
+            var stepDetails = $('si-step-details');
+            var destination = $('si-details-destination');
+            var emailField = $('si-secondary-email-field');
+            var phoneField = $('si-secondary-phone-field');
+            var firstName = $('si-first-name');
 
-            if (!stepIdentifier || !stepDetails || !destination || !emailField || !phoneField) {
-                console.error('[sign-in] goToDetails(): required elements missing from the DOM right now.');
-                return;
-            }
+            if (!stepIdentifier || !stepDetails || !destination || !emailField || !phoneField) return;
 
-            currentIdentifierType  = type;
+            currentIdentifierType = type;
             currentIdentifierValue = identifier;
-
             destination.textContent = displayText;
 
             if (type === 'email') {
-                // They already gave us an email -- now ask for WhatsApp.
                 emailField.classList.add('hidden');
                 phoneField.classList.remove('hidden');
             } else {
-                // They already gave us a WhatsApp number -- now ask for email.
                 phoneField.classList.add('hidden');
                 emailField.classList.remove('hidden');
             }
@@ -577,7 +550,6 @@
             stepDetails.classList.remove('hidden');
 
             initDobPicker();
-
             if (firstName) firstName.focus();
         }
 
@@ -598,20 +570,18 @@
                 return !!data.exists;
             } catch (e) {
                 console.error('[sign-in] checkIdentifierExists() failed', e);
-                // Fail open into registration rather than blocking the user entirely
                 return false;
             }
         }
 
         function goToPassword(identifier, type, displayText) {
             var stepIdentifier = $('si-step-identifier');
-            var stepPassword    = $('si-step-password');
-            var destination      = $('si-password-destination');
-            var loginPassword    = $('si-login-password');
+            var stepPassword = $('si-step-password');
+            var destination = $('si-password-destination');
+            var loginPassword = $('si-login-password');
 
-            currentIdentifierType  = type;
+            currentIdentifierType = type;
             currentIdentifierValue = identifier;
-
             destination.textContent = displayText;
 
             stepIdentifier.classList.add('hidden');
@@ -626,7 +596,7 @@
             if (!emailInput || !emailError) return;
 
             var val = emailInput.value.trim();
-            if (! isValidEmail(val)) {
+            if (!isValidEmail(val)) {
                 emailError.classList.remove('hidden');
                 emailInput.classList.add('border-red-400');
                 emailInput.focus();
@@ -639,7 +609,6 @@
             if (submitBtn) submitBtn.disabled = true;
 
             var exists = await checkIdentifierExists('email', val);
-
             if (submitBtn) submitBtn.disabled = false;
 
             if (exists) {
@@ -650,13 +619,13 @@
         }
 
         async function handleWaSubmit() {
-            var waInput   = $('si-whatsapp-input');
-            var waError   = $('si-whatsapp-error');
+            var waInput = $('si-whatsapp-input');
+            var waError = $('si-whatsapp-error');
             var waCountry = $('si-whatsapp-country');
             if (!waInput || !waError || !waCountry) return;
 
             var val = waInput.value.trim();
-            if (! isValidPhone(val)) {
+            if (!isValidPhone(val)) {
                 waError.classList.remove('hidden');
                 waInput.classList.add('border-red-400');
                 waInput.focus();
@@ -666,13 +635,12 @@
             waInput.classList.remove('border-red-400');
 
             var normalized = normalizePhone(val);
-            var display     = waCountry.value + ' ' + val;
+            var display = waCountry.value + ' ' + val;
 
             var submitBtn = $('si-whatsapp-submit');
             if (submitBtn) submitBtn.disabled = true;
 
             var exists = await checkIdentifierExists('phone', normalized);
-
             if (submitBtn) submitBtn.disabled = false;
 
             if (exists) {
@@ -681,7 +649,8 @@
                 goToDetails(normalized, 'whatsapp', display);
             }
         }
-        // -- Step 2 submit -----------------------------------------------
+
+        // Form submission
         async function handleLoginSubmit() {
             var loginPassword = $('si-login-password');
             var loginPasswordError = $('si-login-password-error');
@@ -693,7 +662,7 @@
 
             if (!loginPassword || !hiddenEmail || !hiddenPhone || !hiddenPassword || !loginForm) return;
 
-            if (! loginPassword.value) {
+            if (!loginPassword.value) {
                 if (loginPasswordError) loginPasswordError.classList.remove('hidden');
                 loginPassword.classList.add('border-red-400');
                 return;
@@ -712,59 +681,51 @@
             }
 
             hiddenPassword.value = loginPassword.value;
-
             if (submitBtn) submitBtn.disabled = true;
 
             loginForm.submit();
         }
 
         function handleDetailsSubmit() {
-            log('handleDetailsSubmit() called, identifier =', currentIdentifierValue, currentIdentifierType);
-
-            var firstName      = $('si-first-name');
-            var lastName       = $('si-last-name');
+            var firstName = $('si-first-name');
+            var lastName = $('si-last-name');
             var firstNameError = $('si-first-name-error');
-            var lastNameError  = $('si-last-name-error');
+            var lastNameError = $('si-last-name-error');
 
-            var secondaryEmail       = $('si-secondary-email');
-            var secondaryEmailError  = $('si-secondary-email-error');
-            var secondaryPhone       = $('si-secondary-phone');
-            var secondaryPhoneCountry = $('si-secondary-phone-country');
-            var secondaryPhoneError  = $('si-secondary-phone-error');
+            var secondaryEmail = $('si-secondary-email');
+            var secondaryEmailError = $('si-secondary-email-error');
+            var secondaryPhone = $('si-secondary-phone');
+            var secondaryPhoneError = $('si-secondary-phone-error');
 
-            var password             = $('si-password');
-            var passwordError        = $('si-password-error');
+            var password = $('si-password');
+            var passwordError = $('si-password-error');
             var passwordConfirmation = $('si-password-confirmation');
             var passwordConfirmationError = $('si-password-confirmation-error');
 
-            var gender      = $('si-gender');
+            var gender = $('si-gender');
             var genderError = $('si-gender-error');
-            var dob         = $('si-dob');
-            var newsletter  = $('si-newsletter');
+            var newsletter = $('si-newsletter');
 
-            var hiddenFirstName  = $('si-hidden-first-name');
-            var hiddenLastName   = $('si-hidden-last-name');
-            var hiddenEmail       = $('si-hidden-email');
-            var hiddenPhone       = $('si-hidden-phone');
-            var hiddenPassword    = $('si-hidden-password');
+            var hiddenFirstName = $('si-hidden-first-name');
+            var hiddenLastName = $('si-hidden-last-name');
+            var hiddenEmail = $('si-hidden-email');
+            var hiddenPhone = $('si-hidden-phone');
+            var hiddenPassword = $('si-hidden-password');
             var hiddenPasswordConfirmation = $('si-hidden-password-confirmation');
-            var hiddenGender      = $('si-hidden-gender');
-            var hiddenDob         = $('si-hidden-date-of-birth');
-            var hiddenSubscribed  = $('si-hidden-subscribed');
-            var realForm          = $('si-real-form');
+            var hiddenGender = $('si-hidden-gender');
+            var hiddenSubscribed = $('si-hidden-subscribed');
+            var realForm = $('si-real-form');
 
             if (!firstName || !lastName || !password || !passwordConfirmation || !realForm
                 || !hiddenFirstName || !hiddenLastName || !hiddenEmail || !hiddenPhone
                 || !hiddenPassword || !hiddenPasswordConfirmation || !gender
-                || !hiddenGender || !hiddenDob || !hiddenSubscribed) {
-                console.error('[sign-in] handleDetailsSubmit(): required elements missing from the DOM right now.');
+                || !hiddenGender || !hiddenSubscribed) {
                 return;
             }
 
             var ok = true;
 
-            // First / last name
-            if (! firstName.value.trim()) {
+            if (!firstName.value.trim()) {
                 if (firstNameError) firstNameError.classList.remove('hidden');
                 firstName.classList.add('border-red-400');
                 ok = false;
@@ -773,7 +734,7 @@
                 firstName.classList.remove('border-red-400');
             }
 
-            if (! lastName.value.trim()) {
+            if (!lastName.value.trim()) {
                 if (lastNameError) lastNameError.classList.remove('hidden');
                 lastName.classList.add('border-red-400');
                 ok = false;
@@ -782,7 +743,6 @@
                 lastName.classList.remove('border-red-400');
             }
 
-            // Whichever contact method is being collected here
             var resolvedEmail = '';
             var resolvedPhone = '';
 
@@ -812,7 +772,6 @@
                 }
             }
 
-            // Password
             if (password.value.length < 8) {
                 if (passwordError) passwordError.classList.remove('hidden');
                 password.classList.add('border-red-400');
@@ -822,7 +781,7 @@
                 password.classList.remove('border-red-400');
             }
 
-            if (passwordConfirmation.value !== password.value || ! passwordConfirmation.value) {
+            if (passwordConfirmation.value !== password.value || !passwordConfirmation.value) {
                 if (passwordConfirmationError) passwordConfirmationError.classList.remove('hidden');
                 passwordConfirmation.classList.add('border-red-400');
                 ok = false;
@@ -831,8 +790,7 @@
                 passwordConfirmation.classList.remove('border-red-400');
             }
 
-            // Gender (required, matches the profile edit form's rules)
-            if (! gender.value) {
+            if (!gender.value) {
                 if (genderError) genderError.classList.remove('hidden');
                 gender.classList.add('border-red-400');
                 ok = false;
@@ -841,20 +799,15 @@
                 gender.classList.remove('border-red-400');
             }
 
-            if (! ok) {
-                log('handleDetailsSubmit() failed validation');
-                return;
-            }
+            if (!ok) return;
 
             hiddenFirstName.value = firstName.value.trim();
-            hiddenLastName.value  = lastName.value.trim();
-            hiddenEmail.value     = resolvedEmail;
-            hiddenPhone.value     = resolvedPhone;
-            hiddenPassword.value  = password.value;
+            hiddenLastName.value = lastName.value.trim();
+            hiddenEmail.value = resolvedEmail;
+            hiddenPhone.value = resolvedPhone;
+            hiddenPassword.value = password.value;
             hiddenPasswordConfirmation.value = passwordConfirmation.value;
-            hiddenGender.value    = gender.value;
-            // hiddenDob is kept current by Flatpickr's onChange handler
-            // above -- #si-dob is now just a readonly display field.
+            hiddenGender.value = gender.value;
             hiddenSubscribed.value = (newsletter && newsletter.checked) ? '1' : '0';
 
             realForm.submit();
@@ -866,17 +819,13 @@
             input.type = input.type === 'password' ? 'text' : 'password';
         }
 
-        // -- Global click delegation ---------------------------------
-        // Delegated at `document` so it works regardless of when/whether
-        // the buttons themselves get replaced by later re-renders.
+        // Global click handler
         document.addEventListener('click', function (e) {
             if (e.target.closest('#si-tab-email')) {
                 e.preventDefault();
-                log('tabEmail clicked');
                 setMode('email');
             } else if (e.target.closest('#si-tab-whatsapp')) {
                 e.preventDefault();
-                log('tabWhatsapp clicked');
                 setMode('whatsapp');
             } else if (e.target.closest('#si-email-submit')) {
                 e.preventDefault();
@@ -895,9 +844,8 @@
                 togglePasswordVisibility('si-password-confirmation');
             } else if (e.target.closest('#si-details-change')) {
                 e.preventDefault();
-                log('detailsChange clicked');
-                var stepDetails     = $('si-step-details');
-                var stepIdentifier  = $('si-step-identifier');
+                var stepDetails = $('si-step-details');
+                var stepIdentifier = $('si-step-identifier');
                 if (stepDetails) stepDetails.classList.add('hidden');
                 if (stepIdentifier) stepIdentifier.classList.remove('hidden');
             } else if (e.target.closest('#si-login-submit')) {
@@ -908,14 +856,14 @@
                 togglePasswordVisibility('si-login-password');
             } else if (e.target.closest('#si-password-change')) {
                 e.preventDefault();
-                var stepPassword   = $('si-step-password');
+                var stepPassword = $('si-step-password');
                 var stepIdentifier = $('si-step-identifier');
                 if (stepPassword) stepPassword.classList.add('hidden');
                 if (stepIdentifier) stepIdentifier.classList.remove('hidden');
             }
         });
 
-        // -- Global keydown delegation --------------------------------
+        // Global keydown handler
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && e.target && e.target.id === 'si-email-input') {
                 e.preventDefault();
@@ -929,7 +877,7 @@
             }
         });
 
-        // -- Global input delegation -----------------------------------
+        // Global input handler
         document.addEventListener('input', function (e) {
             if (!e.target) return;
 
@@ -949,8 +897,6 @@
                 return;
             }
 
-            // Clear the matching inline error the moment a details-step
-            // field is edited again, so stale red states don't linger.
             var fieldToError = {
                 'si-first-name': 'si-first-name-error',
                 'si-last-name': 'si-last-name-error',
@@ -968,26 +914,11 @@
             }
         });
 
-        // -- Flatpickr (Date of Birth) ----------------------------------
-        // Initialized lazily from goToDetails(), not here at page load,
-        // because #si-dob lives inside the "Complete Your Details" step,
-        // which is hidden until the user gets there.
+        // Date picker
         function initDobPicker() {
             var dobEl = $('si-dob');
 
-            if (! dobEl) {
-                log('initDobPicker(): #si-dob not in the DOM yet.');
-                return;
-            }
-
-            if (typeof Flatpickr === 'undefined') {
-                log('initDobPicker(): window.Flatpickr is not defined yet.');
-                return;
-            }
-
-            if (dobEl._flatpickr) {
-                return; // already initialized
-            }
+            if (!dobEl || typeof Flatpickr === 'undefined' || dobEl._flatpickr) return;
 
             new Flatpickr(dobEl, {
                 allowInput: false,
@@ -1000,15 +931,11 @@
                     if (hiddenDob) hiddenDob.value = dateStr;
                 }
             });
-
-            log('initDobPicker(): Flatpickr attached to #si-dob.');
         }
 
-        // -- Initial paint --------------------------------------------
+        // Initialization
         function initialPaint() {
-            log('initialPaint() running, readyState =', document.readyState);
             setMode('email');
-            log('initial paint done -- all interaction is delegated, so no further init is needed.');
         }
 
         if (document.readyState === 'loading') {
@@ -1017,10 +944,7 @@
             initialPaint();
         }
 
-        // Re-apply the correct active-tab highlight if the identifier
-        // step's DOM subtree gets replaced after page load (e.g. by
-        // Vue/Alpine hydration), which is what was breaking setMode()
-        // when element references were cached instead of re-queried.
+        // DOM mutation observer for framework hydration
         var identifierStep = $('si-step-identifier');
         if (identifierStep && window.MutationObserver) {
             var lastMode = 'email';
@@ -1032,10 +956,7 @@
 
             var mo = new MutationObserver(function (mutations) {
                 var replaced = mutations.some(function (m) { return m.addedNodes.length > 0; });
-                if (replaced) {
-                    log('si-step-identifier subtree changed -- re-applying mode:', lastMode);
-                    setMode(lastMode);
-                }
+                if (replaced) setMode(lastMode);
             });
             mo.observe(identifierStep, { childList: true, subtree: true });
         }
