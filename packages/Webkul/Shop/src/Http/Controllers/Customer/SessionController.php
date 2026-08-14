@@ -6,12 +6,22 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
+use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\LoginRequest;
+use Webkul\Shop\Mail\Customer\EmailVerificationNotification;
 
 class SessionController extends Controller
 {
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public function __construct(protected CustomerRepository $customerRepository) {}
+
     /**
      * Display the resource.
      *
@@ -33,7 +43,12 @@ class SessionController extends Controller
      */
     public function store(LoginRequest $loginRequest)
     {
-        $credentials = $loginRequest->only(['email', 'password']);
+        $loginField = $loginRequest->filled('email') ? 'email' : 'phone';
+
+        $credentials = [
+            $loginField => $loginRequest->input($loginField),
+            'password'  => $loginRequest->input('password'),
+        ];
 
         $credentials['channel_id'] = core()->getCurrentChannel()->id;
 
@@ -51,22 +66,38 @@ class SessionController extends Controller
             return redirect()->back();
         }
 
-        if (! auth()->guard('customer')->user()->is_verified) {
-            session()->flash('info', trans('shop::app.customers.login-form.verify-first'));
+        if (core()->getConfigData('customer.settings.email.verification')) {
+            if (! auth()->guard('customer')->user()->is_verified) {
+                $customer = auth()->guard('customer')->user();
 
-            Cookie::queue(Cookie::make('enable-resend', 'true', 1));
+                auth()->guard('customer')->logout();
 
-            Cookie::queue(Cookie::make('email-for-resend', $loginRequest->get('email'), 1));
+                $customer = $this->customerRepository->update([
+                    'token' => md5(uniqid(rand(), true)),
+                ], $customer->id);
 
-            auth()->guard('customer')->logout();
+                try {
+                    Mail::queue(new EmailVerificationNotification($customer));
 
-            return redirect()->back();
+                    Cookie::queue(Cookie::make('enable-resend', 'true', 1));
+
+                    Cookie::queue(Cookie::make('email-for-resend', $customer->email, 1));
+
+                    session()->flash('error', trans('shop::app.customers.login-form.error-verify'));
+                } catch (\Exception $e) {
+                    report($e);
+
+                    session()->flash('error', trans('shop::app.customers.signup-form.verification-not-sent'));
+                }
+
+                return redirect()->route('shop.customer.session.index');
+            }
         }
 
         /**
          * Event passed to prepare cart after login.
          */
-        Event::dispatch('customer.after.login', auth()->guard()->user());
+        Event::dispatch('customer.after.login', auth()->guard('customer')->user());
 
         if (core()->getConfigData('customer.settings.login_options.redirected_to_page') == 'account') {
             return redirect()->route('shop.customers.account.profile.index');

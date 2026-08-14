@@ -47,15 +47,18 @@ class RegistrationController extends Controller
     public function store(RegistrationRequest $registrationRequest)
     {
         $customerGroup = core()->getConfigData('customer.settings.create_new_account_options.default_group');
-
+ 
         $subscription = $this->subscriptionRepository->findOneWhere(['email' => request()->input('email')]);
-
+ 
         $data = array_merge($registrationRequest->only([
             'first_name',
             'last_name',
             'email',
             'password_confirmation',
             'is_subscribed',
+            'phone',
+            'gender',
+            'date_of_birth',
         ]), [
             'password' => bcrypt(request()->input('password')),
             'api_token' => Str::random(80),
@@ -65,23 +68,23 @@ class RegistrationController extends Controller
             'token' => md5(uniqid(rand(), true)),
             'subscribed_to_news_letter' => (bool) (request()->input('is_subscribed') ?? $subscription?->is_subscribed),
         ]);
-
+ 
         Event::dispatch('customer.registration.before');
-
+ 
         $customer = $this->customerRepository->create($data);
-
+ 
         if ($subscription) {
             $this->subscriptionRepository->update([
                 'customer_id' => $customer->id,
             ], $subscription->id);
         }
-
+ 
         if (
             ! empty($data['is_subscribed'])
             && ! $subscription
         ) {
             Event::dispatch('customer.subscription.before');
-
+ 
             $subscription = $this->subscriptionRepository->create([
                 'email' => $data['email'],
                 'customer_id' => $customer->id,
@@ -89,21 +92,31 @@ class RegistrationController extends Controller
                 'is_subscribed' => 1,
                 'token' => uniqid(),
             ]);
-
+ 
             Event::dispatch('customer.subscription.after', $subscription);
         }
-
+ 
         Event::dispatch('customer.create.after', $customer);
-
+ 
         Event::dispatch('customer.registration.after', $customer);
-
+ 
         if (core()->getConfigData('customer.settings.email.verification')) {
+            Cookie::queue(Cookie::make('enable-resend', 'true', 1));
+ 
+            Cookie::queue(Cookie::make('email-for-resend', $customer->email, 1));
+ 
             session()->flash('success', trans('shop::app.customers.signup-form.success-verify'));
-        } else {
-            session()->flash('success', trans('shop::app.customers.signup-form.success'));
+ 
+            return redirect()->route('shop.customer.session.index');
         }
-
-        return redirect()->route('shop.customer.session.index');
+ 
+        auth()->guard('customer')->login($customer, true);
+ 
+        Event::dispatch('customer.after.login', $customer);
+ 
+        session()->flash('success', trans('shop::app.customers.signup-form.success'));
+ 
+        return redirect()->intended(route('shop.customers.account.profile.index'));
     }
 
     /**

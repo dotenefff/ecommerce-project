@@ -15,54 +15,44 @@
         @lang('shop::app.customers.forgot-password.title')
     </x-slot>
 
-    <div class="container mt-20 max-1180:px-5 max-md:mt-12">
+    <div class="flex min-h-screen w-full flex-col items-center bg-white px-6 py-10">
+
         {!! view_render_event('bagisto.shop.customers.forget_password.logo.before') !!}
 
-        <!-- Company Logo -->
-        <div class="flex items-center gap-x-14 max-[1180px]:gap-x-9">
-            <a
-                href="{{ route('shop.home.index') }}"
-                class="m-[0_auto_20px_auto]"
-                aria-label="@lang('shop::app.customers.forgot-password.bagisto')"
+        <!-- Logo -->
+        <a href="{{ route('shop.home.index') }}">
+            <img
+                src="{{ core()->getCurrentChannel()->logo_url ?? asset('images/logo.svg') }}"
+                alt="{{ config('app.name') }}"
+                width="131"
+                height="29"
             >
-                <img
-                    src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
-                    alt="{{ config('app.name') }}"
-                    width="131"
-                    height="29"
-                >
-            </a>
-        </div>
+        </a>
 
         {!! view_render_event('bagisto.shop.customers.forget_password.logo.after') !!}
 
-        <!-- Form Container -->
-        <div
-            class="m-auto w-full max-w-217.5 rounded-xl border border-zinc-200 p-16 px-22.5 max-md:px-8 max-md:py-8 max-sm:border-none max-sm:p-0"
-        >
-            <h1 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl">
-                @lang('shop::app.customers.forgot-password.title')
-            </h1>
+        <!-- Vertically centered content -->
+        <div class="flex w-full max-w-[400px] flex-1 flex-col justify-center">
 
-            <p class="mt-4 text-xl text-zinc-500 max-sm:mt-0 max-sm:text-sm">
+            <h2 class="text-left text-2xl font-extrabold leading-tight text-zinc-900">
+                @lang('shop::app.customers.forgot-password.title')
+            </h2>
+
+            <h4 class="mt-2 text-left text-xs font-medium text-zinc-500">
                 @lang('shop::app.customers.forgot-password.forgot-password-text')
-            </p>
+            </h4>
 
             {!! view_render_event('bagisto.shop.customers.forget_password.before') !!}
 
-            <div class="mt-14 rounded-sm max-sm:mt-8">
+            <div class="mt-8">
                 <x-shop::form :action="route('shop.customers.forgot_password.store')">
                     {!! view_render_event('bagisto.shop.customers.forget_password_form_controls.before') !!}
 
                     <!-- Email -->
-                    <x-shop::form.control-group class="max-sm:mb-1.5">
-                        <x-shop::form.control-group.label class="required">
-                            @lang('shop::app.customers.login-form.email')
-                        </x-shop::form.control-group.label>
-
+                    <x-shop::form.control-group>
                         <x-shop::form.control-group.control
                             type="email"
-                            class="px-6 py-4 max-sm:py-1.5"
+                            class="w-full rounded-xl border-zinc-200 bg-white py-3.5 px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2E057] focus:ring-2 focus:ring-[#C2E057]/30"
                             name="email"
                             rules="required|email"
                             value=""
@@ -87,21 +77,19 @@
                     @endif
 
                     <!-- Submit Button -->
-                    <div class="mt-8 flex flex-wrap items-center gap-9 max-sm:mt-0 max-sm:justify-center max-sm:text-center">
-                        <button
-                            class="primary-button m-0 mx-auto block w-full max-w-93.5 rounded-2xl px-11 py-4 text-center text-base max-md:max-w-full max-md:rounded-lg max-md:py-3 max-sm:py-1.5 max-sm:text-sm ltr:ml-0 rtl:mr-0"
-                            type="submit"
-                        >
-                            @lang('shop::app.customers.forgot-password.submit')
-                        </button>
-                    </div>
+                    <button
+                        type="submit"
+                        class="mt-6 flex w-full items-center justify-center rounded-xl bg-[#C2E057] px-6 py-3.5 text-sm font-semibold text-black shadow-sm transition hover:bg-[#afc94f]"
+                    >
+                        @lang('shop::app.customers.forgot-password.submit')
+                    </button>
 
-                    <p class="mt-5 font-medium text-zinc-500 max-sm:text-center max-sm:text-sm">
+                    <p class="mt-5 text-center text-xs text-zinc-500">
                         @lang('shop::app.customers.forgot-password.back')
 
-                        <a 
-                            class="text-navyBlue"
+                        <a
                             href="{{ route('shop.customer.session.index') }}"
+                            class="font-semibold text-[#afc94f] hover:underline"
                         >
                             @lang('shop::app.customers.forgot-password.sign-in-button')
                         </a>
@@ -113,15 +101,13 @@
             </div>
 
             {!! view_render_event('bagisto.shop.customers.forget_password.after') !!}
-
         </div>
 
-        <p class="mb-4 mt-8 text-center text-xs text-zinc-500">
-            @lang('shop::app.customers.forgot-password.footer', ['current_year'=> date('Y') ])
-        </p>
+        <!-- Privacy Policy, pinned to the very bottom of the page -->
+        <a href="#" class="mt-auto pt-10 text-xs font-medium text-zinc-400 transition hover:text-zinc-600 hover:underline">
+            Privacy Policy
+        </a>
     </div>
 
-    @push('scripts')
-        {!! \Webkul\Customer\Facades\Captcha::renderJS() !!}
-    @endpush
+    {!! \Webkul\Customer\Facades\Captcha::renderJS() !!}
 </x-shop::layouts>

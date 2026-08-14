@@ -13,7 +13,8 @@ class LoginRequest extends FormRequest
      * @var array
      */
     private $rules = [
-        'email' => 'required|email',
+        'email'    => 'required_without:phone|email|nullable',
+        'phone'    => 'required_without:email|string|max:20|nullable',
         'password' => 'required|min:6',
     ];
 

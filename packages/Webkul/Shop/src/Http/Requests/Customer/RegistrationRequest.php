@@ -27,8 +27,12 @@ class RegistrationRequest extends FormRequest
         $rules = [
             'first_name' => 'string|required',
             'last_name' => 'string|required',
-            'email' => 'email|required|unique:customers,email,NULL,id,channel_id,'.core()->getCurrentChannel()->id,
+            'email' => 'required_without:phone|nullable|email|unique:customers,email,NULL,id,channel_id,'.core()->getCurrentChannel()->id,
+            'phone' => 'required_without:email|nullable|string|max:20|unique:customers,phone,NULL,id,channel_id,'.core()->getCurrentChannel()->id,
             'password' => 'confirmed|min:6|required',
+            'date_of_birth' => 'nullable|date|before:today',
+            'gender' => 'required|in:Other,Male,Female',
+            'is_subscribed' => 'nullable|boolean',
         ];
 
         return Captcha::getValidations($rules);

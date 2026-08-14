@@ -26,6 +26,7 @@ return [
             'password' => 'Password',
             'submit-btn-title' => 'Reset Password',
             'title' => 'Reset Password',
+            'success' => 'Your password has been updated. Please login using your new password.'
         ],
 
         'login-form' => [
@@ -45,6 +46,7 @@ return [
             'show-password' => 'Show Password',
             'title' => 'Sign In',
             'verify-first' => 'Verify your email account first.',
+            'error-verify' => 'Your account is not yet verified. Please verify your account with the link provided in your Email.'
         ],
 
         'signup-form' => [
